@@ -40,6 +40,10 @@ from pydantic import BaseModel
 
 from mlx_audio.audio_io import read as audio_read
 from mlx_audio.audio_io import write as audio_write
+from mlx_audio.model_sources import (
+    get_vcs_cache_root,
+    resolve_model_source,
+)
 from mlx_audio.utils import load_model
 
 
@@ -74,14 +78,20 @@ MLX_AUDIO_NUM_WORKERS = os.getenv("MLX_AUDIO_NUM_WORKERS", "2")
 
 class ModelProvider:
     def __init__(self):
-        self.models: Dict[str, Dict[str, Any]] = {}
+        self.models: Dict[str, Any] = {}
+        self.vcs_cache_root = get_vcs_cache_root()
         self.lock = asyncio.Lock()
 
     def load_model(self, model_name: str):
         if model_name not in self.models:
-            self.models[model_name] = load_model(model_name)
+            resolved_source = resolve_model_source(model_name, self.vcs_cache_root)
+            self.models[model_name] = load_model(resolved_source)
 
         return self.models[model_name]
+
+    def preload_models(self, model_names: List[str]) -> None:
+        for model_name in model_names:
+            self.load_model(model_name)
 
     async def remove_model(self, model_name: str) -> bool:
         async with self.lock:
@@ -934,10 +944,20 @@ def main():
         default="logs",
         help="Directory to save server logs",
     )
+    parser.add_argument(
+        "--preload-model",
+        action="append",
+        default=[],
+        help="Model source to preload at startup. Can be repeated.",
+    )
 
     args = parser.parse_args()
     if isinstance(args.workers, float):
         args.workers = max(1, int(os.cpu_count() * args.workers))
+
+    preload_models = args.preload_model or []
+    if preload_models:
+        model_provider.preload_models(preload_models)
 
     setup_cors(app, args.allowed_origins)
 

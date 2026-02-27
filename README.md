@@ -58,6 +58,18 @@ mlx_audio.tts.generate --model mlx-community/Kokoro-82M-bf16 --text 'Hello!' --p
 mlx_audio.tts.generate --model mlx-community/Kokoro-82M-bf16 --text 'Hello!' --output_path ./my_audio  --lang_code a
 ```
 
+### Voice-Clone-Studio Finetunes (CLI)
+
+You can pass a local Voice-Clone-Studio Qwen3 checkpoint folder directly to `--model`.
+`mlx-audio` will auto-detect supported checkpoints (Qwen3 `custom_voice`), convert once to MLX cache, and then load from cache automatically.
+
+```bash
+mlx_audio.tts.generate \
+  --model /path/to/Voice-Clone-Studio/models/my_speaker/checkpoint-epoch-9 \
+  --voice my_speaker \
+  --text "Hello from my finetuned model."
+```
+
 ### Python API
 
 ```python
@@ -416,6 +428,26 @@ mlx_audio.server --host 0.0.0.0 --port 8000
 cd mlx_audio/ui
 npm install && npm run dev
 ```
+
+### Optional Server Model Prewarm
+
+By default, `mlx_audio.server` loads models on first request.
+You can optionally preload one or more models at startup:
+
+```bash
+mlx_audio.server \
+  --preload-model /path/to/Voice-Clone-Studio/models/my_speaker/checkpoint-epoch-9 \
+  --preload-model mlx-community/Kokoro-82M-bf16
+```
+
+Model management endpoints remain:
+
+- `POST /v1/models?model_name=...`
+- `DELETE /v1/models?model_name=...`
+
+For Voice-Clone-Studio conversion cache location, optionally set `MLX_AUDIO_VCS_CACHE_DIR`.
+
+Note: model residency is process-local. If you run multiple server workers, each worker maintains its own loaded-model set.
 
 ### API Endpoints
 
