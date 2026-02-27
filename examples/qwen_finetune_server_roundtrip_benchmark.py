@@ -22,9 +22,7 @@ if str(REPO_ROOT) not in sys.path and (REPO_ROOT / "mlx_audio").is_dir():
 from mlx_audio.model_sources import is_vcs_qwen3_checkpoint
 
 DEFAULT_BENCHMARK_TEXT = (
-    "Hello, this is a round-trip latency test for a Qwen finetuned model. "
-    "We are sending a few complete sentences to approximate a realistic synthesis request. "
-    "Please read this naturally so the benchmark measures end-to-end request and generation time."
+    "Hello, this is a round-trip latency test for a Qwen fine-tuned model."
 )
 
 
