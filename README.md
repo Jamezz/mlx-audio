@@ -58,14 +58,14 @@ mlx_audio.tts.generate --model mlx-community/Kokoro-82M-bf16 --text 'Hello!' --p
 mlx_audio.tts.generate --model mlx-community/Kokoro-82M-bf16 --text 'Hello!' --output_path ./my_audio  --lang_code a
 ```
 
-### Voice-Clone-Studio Finetunes (CLI)
+### Qwen3 Finetunes (CLI)
 
-You can pass a local Voice-Clone-Studio Qwen3 checkpoint folder directly to `--model`.
+You can pass a local Qwen3 finetune checkpoint folder directly to `--model`.
 `mlx-audio` will auto-detect supported checkpoints (Qwen3 `custom_voice`), convert once to MLX cache, and then load from cache automatically.
 
 ```bash
 mlx_audio.tts.generate \
-  --model /path/to/Voice-Clone-Studio/models/my_speaker/checkpoint-epoch-9 \
+  --model /path/to/qwen3-finetunes/my_speaker/checkpoint-epoch-9 \
   --voice my_speaker \
   --text "Hello from my finetuned model."
 ```
@@ -436,7 +436,7 @@ You can optionally preload one or more models at startup:
 
 ```bash
 mlx_audio.server \
-  --preload-model /path/to/Voice-Clone-Studio/models/my_speaker/checkpoint-epoch-9 \
+  --preload-model /path/to/qwen3-finetunes/my_speaker/checkpoint-epoch-9 \
   --preload-model mlx-community/Kokoro-82M-bf16
 ```
 
@@ -445,7 +445,7 @@ Model management endpoints remain:
 - `POST /v1/models?model_name=...`
 - `DELETE /v1/models?model_name=...`
 
-For Voice-Clone-Studio conversion cache location, optionally set `MLX_AUDIO_VCS_CACHE_DIR`.
+For Qwen finetune conversion cache location, optionally set `MLX_AUDIO_VCS_CACHE_DIR`.
 
 Note: model residency is process-local. If you run multiple server workers, each worker maintains its own loaded-model set.
 

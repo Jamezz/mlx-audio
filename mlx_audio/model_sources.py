@@ -16,7 +16,7 @@ def _normalize_path(path: Path) -> Path:
 
 
 def get_vcs_cache_root(cache_root: Optional[Path] = None) -> Path:
-    """Return cache root for converted Voice-Clone-Studio checkpoints."""
+    """Return cache root for converted Qwen3 custom_voice finetune checkpoints."""
     if cache_root is not None:
         return _normalize_path(cache_root)
 
@@ -28,7 +28,7 @@ def get_vcs_cache_root(cache_root: Optional[Path] = None) -> Path:
 
 
 def is_vcs_qwen3_checkpoint(path: Path) -> bool:
-    """Return True if path looks like a Voice-Clone-Studio Qwen3 checkpoint folder."""
+    """Return True if path looks like a Qwen3 custom_voice finetune checkpoint folder."""
     path = _normalize_path(path)
 
     if not path.is_dir():
@@ -52,7 +52,7 @@ def is_vcs_qwen3_checkpoint(path: Path) -> bool:
 
 
 def fingerprint_checkpoint(path: Path) -> str:
-    """Create a deterministic fingerprint for a Voice-Clone-Studio checkpoint folder."""
+    """Create a deterministic fingerprint for a Qwen3 finetune checkpoint folder."""
     path = _normalize_path(path)
 
     config_path = path / "config.json"
@@ -92,11 +92,13 @@ def _convert_checkpoint_to_mlx(source_path: Path, output_path: Path) -> None:
 
 
 def ensure_cached_vcs_conversion(path: Path, cache_root: Path) -> Path:
-    """Convert a VCS Qwen3 checkpoint to MLX once and return cached converted path."""
+    """Convert a Qwen3 custom_voice finetune checkpoint to MLX once and return cache path."""
     source_path = _normalize_path(path)
 
     if not is_vcs_qwen3_checkpoint(source_path):
-        raise ValueError(f"Not a supported Voice-Clone-Studio Qwen3 checkpoint: {source_path}")
+        raise ValueError(
+            f"Not a supported Qwen3 custom_voice finetune checkpoint: {source_path}"
+        )
 
     cache_root = _normalize_path(cache_root)
     cache_root.mkdir(parents=True, exist_ok=True)
@@ -126,12 +128,12 @@ def ensure_cached_vcs_conversion(path: Path, cache_root: Path) -> Path:
     except Exception as exc:
         shutil.rmtree(tmp_dir, ignore_errors=True)
         raise RuntimeError(
-            f"Failed to convert Voice-Clone-Studio checkpoint at '{source_path}': {exc}"
+            f"Failed to convert Qwen3 finetune checkpoint at '{source_path}': {exc}"
         ) from exc
 
 
 def resolve_model_source(source: str, cache_root: Optional[Path] = None) -> str:
-    """Resolve model source, converting supported Voice-Clone-Studio checkpoints on demand."""
+    """Resolve model source, converting supported Qwen3 finetune checkpoints on demand."""
     candidate_path = Path(source).expanduser()
 
     if not candidate_path.exists():
